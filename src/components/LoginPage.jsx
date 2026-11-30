@@ -3,7 +3,7 @@ import styles from './LoginPage.module.css'
 
 // Deliberately not styled like Spotify's own sign-in page (no Spotify logo, no green pill
 // button): Google Safe Browsing flagged the earlier look as a Spotify phishing page.
-// Keep index.html's pre-render shell in sync with this text.
+// Keep index.html's pre-render shell in sync with this text. Rules: "Avoiding phishing flags" in README.md.
 export default function LoginPage() {
   return (
     <div className={styles.wrapper}>

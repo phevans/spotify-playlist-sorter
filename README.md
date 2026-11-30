@@ -83,6 +83,50 @@ and `VITE_REDIRECT_URI` must be set there, and `GETSONGBPM_KEY` is read at runti
 by the function. `VITE_*` values are baked in at **build** time, so changing one
 requires a full rebuild and redeploy, not just a redeploy.
 
+## Avoiding phishing flags (Google Safe Browsing)
+
+In November 2026 Chrome put a full-page "Dangerous site" warning on
+sps.djgibbon.co.uk. Google Safe Browsing had classed it as *social engineering*
+("tries to trick visitors into sharing personal info"). Nothing had been
+compromised. The trigger was the login page itself: a small, unknown site with a
+Spotify logo, Spotify green and a big "Log in with Spotify" button looks, to an
+automated classifier, exactly like a credential-phishing kit.
+
+The flag was cleared by de-branding the login page and requesting a review in
+Google Search Console. To keep it from coming back, any change to the login page
+(`src/components/LoginPage.jsx`) or the pre-render shell in `index.html` must
+follow these rules:
+
+- **No Spotify branding.** Don't use the Spotify logo, wordmark, green (`#1DB954`)
+  or Spotify-style pill buttons. The app has its own neutral icon and a plain
+  white button.
+- **Say it's independent.** Keep the line "An independent tool, not affiliated
+  with or endorsed by Spotify." Spotify can appear in descriptive text ("for
+  Spotify", "Continue to Spotify to sign in"), never as if it were the page's
+  owner.
+- **Explain the sign-in.** Keep the paragraph saying that sign-in happens on
+  `accounts.spotify.com`, that the app never sees the password, what access it
+  gets, and how to revoke it.
+- **Never collect credentials here.** No username or password fields, ever.
+  Login is the PKCE redirect to Spotify and nothing else.
+- **Keep `index.html` in sync.** The static shell is what crawlers see before JS
+  runs, so its title, description and text must match the React login page.
+- **Title and meta description describe the tool** ("Playlist Sorter for
+  Spotify"), not a login screen.
+
+If it happens again:
+
+1. Confirm the cause at
+   `https://transparencyreport.google.com/safe-browsing/search?url=sps.djgibbon.co.uk`.
+2. Check the live site really is ours: DNS still points at Netlify, and the live
+   HTML and JS match a local `npm run build`.
+3. Fix whatever broke the rules above and push to `main`.
+4. In [Google Search Console](https://search.google.com/search-console) (the site
+   is already verified there), go to **Security & Manual Actions → Security
+   issues** and click **Request review**. Say it's an OAuth app that sends users
+   to accounts.spotify.com to sign in and never handles passwords. Reviews
+   usually take from a few hours to a few days.
+
 ## Musical keys
 
 Track keys are shown in [Open Key](https://en.wikipedia.org/wiki/Camelot_wheel)
