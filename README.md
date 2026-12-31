@@ -39,6 +39,8 @@ npm install
 npm run dev
 ```
 
+Run the tests with `npm test`.
+
 Open **http://127.0.0.1:5173** (not `localhost` — the origin must match the registered redirect URI exactly).
 
 ## Tags (shared with TrackTagger)
@@ -54,6 +56,23 @@ to add or remove the tag, set a 1–5 star rating (the `tag:N Star` playlists), 
 - Tag contents are cached in localStorage and only re-read when a playlist's `snapshot_id` changes.
   Syncs run on load, on returning to the tab (at most every 30 s), and via **Refresh** in the tag panel.
 - The "Tag colour" dot and **Sort by colour** are separate, local-only features.
+
+## TrackTagger (the `/tagger` page)
+
+A phone-sized page for tagging whatever Spotify is playing: **https://sps.djgibbon.co.uk/tagger**. It has tag
+tiles, star ratings, a Liked button and playback controls. It uses the same `tag:` playlists as the iPhone app,
+so both can be used side by side. On an iPhone, open it in Safari and choose Share → Add to Home Screen.
+
+- It has its own HTML file (`tagger.html`) and code (`src/tagger/`), and shares sign-in, API and tag code with
+  the sorter. `netlify.toml` and `vite.config.js` both map `/tagger` to that file.
+- **Current track:** the Web API can't push changes, so `src/tagger/player.js` asks every 3 s while the page is
+  visible and playing (5 s otherwise), and also when a song should have ended, after each command and on
+  returning to the page. It asks less often when Spotify answers 429. All of a developer account's apps share one quota.
+- **Wrong-track guard:** a skip from headphones can go unseen for a few seconds. Each tag, rating or Liked tap checks
+  the track again, and if it had changed, says which song was changed and offers Undo.
+- **Liked** needs the `user-library-*` permissions, which only TrackTagger's sign-in asks for. If you signed in
+  through the sorter, the first tap on Liked signs you in again.
+- **Not here yet:** reordering, renaming, recolouring, hiding or deleting tags. Voice tagging was left out on purpose.
 
 ## Deployment
 
@@ -95,7 +114,7 @@ automated classifier, exactly like a credential-phishing kit.
 The flag was cleared by de-branding the login page and requesting a review in
 Google Search Console. To keep it from coming back, any change to the login page
 (`src/components/LoginPage.jsx`) or the pre-render shell in `index.html` must
-follow these rules:
+follow these rules, and so must TrackTagger's (`src/tagger/TaggerApp.jsx` and `tagger.html`):
 
 - **No Spotify branding.** Don't use the Spotify logo, wordmark, green (`#1DB954`)
   or Spotify-style pill buttons. The app has its own neutral icon and a plain

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>TrackTagger for Spotify</title>
+    <meta name="description" content="An independent tool for tagging the song you’re playing, using your own playlists. Not affiliated with Spotify." />
+    <link rel="manifest" href="/tagger.webmanifest" />
+    <link rel="icon" type="image/png" href="/icons/tagger-192.png" />
+    <link rel="apple-touch-icon" href="/icons/tagger-180.png" />
+    <meta name="apple-mobile-web-app-title" content="TrackTagger" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+  </head>
+  <body>
+    <!--
+      Pre-render shell, all that crawlers see. Follow "Avoiding phishing flags" in README.md, and keep the
+      text in step with SignIn in src/tagger/TaggerApp.jsx.
+    -->
+    <div id="root">
+      <main class="signin">
+        <h1>TrackTagger</h1>
+        <p>Tag the song you’re playing. Each tag is one of your own Spotify playlists.</p>
+        <p class="small">
+          You sign in on accounts.spotify.com, Spotify’s own site. This app never sees your password.
+        </p>
+        <p class="small">An independent tool, not affiliated with or endorsed by Spotify.</p>
+      </main>
+    </div>
+    <script type="module" src="/src/tagger/main.jsx"></script>
+  </body>
+</html>
