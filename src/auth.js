@@ -14,7 +14,10 @@ const SCOPES = [
   'user-read-playback-state',
   'user-modify-playback-state',
   'user-read-currently-playing',
-].join(' ')
+]
+
+/** For TrackTagger's Liked button; the sorter doesn't ask for these. */
+export const LIBRARY_SCOPES = ['user-library-read', 'user-library-modify']
 
 const STORAGE_KEY = 'spotify_auth'
 
@@ -32,19 +35,20 @@ async function generatePKCE() {
   return { verifier, challenge }
 }
 
-export async function startLogin() {
+export async function startLogin(extraScopes = []) {
   const { verifier, challenge } = await generatePKCE()
-  sessionStorage.setItem('pkce_verifier', verifier)
+  // localStorage, not sessionStorage: iOS may drop a Home Screen app's session while the user signs in
+  localStorage.setItem('pkce_verifier', verifier)
 
   const state = base64urlEncode(crypto.getRandomValues(new Uint8Array(16)))
-  sessionStorage.setItem('oauth_state', state)
+  localStorage.setItem('oauth_state', state)
   rememberReturnPath()
 
   const params = new URLSearchParams({
     client_id: CLIENT_ID,
     response_type: 'code',
     redirect_uri: REDIRECT_URI,
-    scope: SCOPES,
+    scope: [...SCOPES, ...extraScopes].join(' '),
     state,
     code_challenge_method: 'S256',
     code_challenge: challenge,
@@ -54,10 +58,10 @@ export async function startLogin() {
 }
 
 export async function handleCallback(code, state) {
-  const storedState = sessionStorage.getItem('oauth_state')
+  const storedState = localStorage.getItem('oauth_state')
   if (state !== storedState) throw new Error('OAuth state mismatch')
 
-  const verifier = sessionStorage.getItem('pkce_verifier')
+  const verifier = localStorage.getItem('pkce_verifier')
   if (!verifier) throw new Error('Missing PKCE verifier')
 
   const res = await fetch('https://accounts.spotify.com/api/token', {
@@ -76,8 +80,8 @@ export async function handleCallback(code, state) {
 
   const data = await res.json()
   saveTokens(data)
-  sessionStorage.removeItem('pkce_verifier')
-  sessionStorage.removeItem('oauth_state')
+  localStorage.removeItem('pkce_verifier')
+  localStorage.removeItem('oauth_state')
 }
 
 function saveTokens({ access_token, refresh_token, expires_in }) {
@@ -102,11 +106,12 @@ export function clearAuth() {
 
 let refreshPromise = null
 
-export async function getAccessToken() {
+/** A usable access token, or null when signed out. `force` replaces one Spotify just rejected. */
+export async function getAccessToken({ force = false } = {}) {
   const auth = getStoredAuth()
   if (!auth) return null
 
-  if (Date.now() < auth.expires_at - 60_000) {
+  if (!force && Date.now() < auth.expires_at - 60_000) {
     return auth.access_token
   }
 
@@ -131,8 +136,9 @@ async function doRefresh(refreshToken) {
   })
 
   if (!res.ok) {
-    clearAuth()
-    throw new Error('Token refresh failed')
+    // Only a refusal signs the user out. A busy or broken Spotify doesn't.
+    if (res.status === 400 || res.status === 401) clearAuth()
+    throw new Error(`Token refresh failed: ${res.status}`)
   }
 
   const data = await res.json()

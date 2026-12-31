@@ -17,7 +17,7 @@ export default function LoginPage() {
         <p className={styles.note}>
           Track playback requires a Spotify Premium account. Browsing and reordering work for all accounts.
         </p>
-        <button className={styles.btn} onClick={startLogin}>
+        <button className={styles.btn} onClick={() => startLogin()}>
           Continue to Spotify to sign in
         </button>
         <p className={styles.howItWorks}>

@@ -13,6 +13,12 @@
   to = "/.netlify/functions/songkey"
   status = 200
 
+# TrackTagger is its own page, not part of the sorter's single-page app
+[[redirects]]
+  from = "/tagger"
+  to = "/tagger.html"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
